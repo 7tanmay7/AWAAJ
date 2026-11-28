@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import contextlib
 import io
 import shutil
@@ -7,8 +8,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import fitz  # PyMuPDF
+import httpx
 from PIL import Image
 
+from app.core.config import get_settings
 from app.core.exceptions import DocumentProcessingError
 from app.core.logging import get_logger
 
@@ -100,6 +103,48 @@ class OCREngine:
                 return "\n".join(lines).strip(), round(avg_conf, 3), "rapidocr", warnings
             except Exception as exc:
                 warnings.append(f"RapidOCR execution failed: {exc}")
+
+        # 3. Gemini Vision OCR fallback (useful in slim serverless environments without local OCR binaries)
+        settings = get_settings()
+        if settings.gemini_api_key:
+            try:
+                b64 = base64.b64encode(image_bytes).decode("ascii")
+                url = (
+                    f"https://generativelanguage.googleapis.com/v1beta/models/"
+                    f"{settings.gemini_model}:generateContent?key={settings.gemini_api_key}"
+                )
+                with httpx.Client(timeout=20.0) as client:
+                    resp = client.post(
+                        url,
+                        json={
+                            "contents": [
+                                {
+                                    "parts": [
+                                        {
+                                            "text": (
+                                                "Extract all visible text from this document image verbatim. "
+                                                "Preserve dates, numbers, dosages, and amounts accurately."
+                                            )
+                                        },
+                                        {"inline_data": {"mime_type": "image/png", "data": b64}},
+                                    ]
+                                }
+                            ]
+                        },
+                    )
+                    resp.raise_for_status()
+                    payload = resp.json()
+                text = (
+                    payload.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                    .strip()
+                )
+                if text:
+                    return text, 0.85, "gemini_vision_ocr", warnings
+            except Exception as exc:
+                warnings.append(f"Gemini Vision OCR fallback failed: {exc}")
 
         warnings.append("Labelled OCR fallback: no OCR engine available in this environment.")
         return "", None, "unavailable", warnings

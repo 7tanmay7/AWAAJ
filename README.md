@@ -66,3 +66,9 @@ npm install && npm run build && npm run start   # http://localhost:3000
 ## Optional API Keys (`.env.example`)
 
 Copy `.env.example` to `.env` only if you want to enable live cloud providers (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY`, `ELEVENLABS_API_KEY`). AWAAZ starts and runs its full workflow without any `.env` file.
+
+## Deploying on Vercel
+
+- **Frontend (Next.js)**: In Vercel Project Settings, set **Root Directory** to `frontend` and set `NEXT_PUBLIC_API_BASE_URL` to your deployed backend URL (e.g., `https://your-backend.vercel.app/api/v1`).
+- **Backend (FastAPI)**: Heavy local OCR binaries (`rapidocr-onnxruntime`, `opencv`, `onnxruntime`, `numpy`) are isolated in the `[ocr]` optional extra so the base `backend/pyproject.toml` stays well under Vercel's 500 MB Lambda limit, while `backend/Dockerfile` installs `.[ocr]` for full local/Docker OCR. Set **Root Directory** to `backend` if deploying the API as its own Vercel Python project (or deploy `backend/Dockerfile` on Render/Railway/Cloud Run).
+

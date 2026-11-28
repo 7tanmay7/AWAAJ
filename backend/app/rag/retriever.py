@@ -3,7 +3,6 @@ from __future__ import annotations
 import math
 from collections import Counter
 
-import numpy as np
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +15,17 @@ from app.rag.embeddings import (
     get_embedding_provider,
 )
 from app.rag.reranker import RetrievedChunk, rerank_chunks
+
+
+def _cosine_similarity(a: list[float], b: list[float]) -> float:
+    if not a or not b or len(a) != len(b):
+        return 0.0
+    dot = sum(x * y for x, y in zip(a, b, strict=True))
+    norm_a = math.sqrt(sum(x * x for x in a))
+    norm_b = math.sqrt(sum(y * y for y in b))
+    if norm_a == 0.0 or norm_b == 0.0:
+        return 0.0
+    return max(0.0, dot / (norm_a * norm_b))
 
 
 def _bm25_scores(query_tokens: list[str], docs_tokens: list[list[str]]) -> list[float]:
@@ -176,9 +186,6 @@ class HybridRetriever:
         if not rows:
             return []
 
-        q_arr = np.asarray(query_vec, dtype=np.float32)
-        q_norm = float(np.linalg.norm(q_arr)) or 1.0
-
         query_tokens = extract_multilingual_tokens(query)
         docs_tokens = [
             extract_multilingual_tokens(f"{chunk.section_title} {chunk.content}")
@@ -188,9 +195,7 @@ class HybridRetriever:
 
         candidates: list[RetrievedChunk] = []
         for idx, (chunk, doc_title) in enumerate(rows):
-            c_arr = np.asarray(chunk.embedding, dtype=np.float32)
-            c_norm = float(np.linalg.norm(c_arr)) or 1.0
-            cos_sim = max(0.0, float(np.dot(q_arr, c_arr) / (q_norm * c_norm)))
+            cos_sim = _cosine_similarity(query_vec, list(chunk.embedding))
             kw = kw_scores[idx]
             combined = round(min(1.0, 0.58 * cos_sim + 0.42 * kw), 4)
             candidates.append(
