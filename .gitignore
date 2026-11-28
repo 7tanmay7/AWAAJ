@@ -17,6 +17,7 @@ frontend/.next/
 frontend/out/
 frontend/playwright-report/
 frontend/test-results/
+*.tsbuildinfo
 
 # Local runtime data & secrets
 .env
