@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --awaaz-forest: #044A42;
+  --awaaz-forest-text: #F7F4EA;
+  --awaaz-bg: #F7F4EA;
+  --awaaz-surface: #F7F4EA;
+  --awaaz-sand: #EAE6DA;
+  --awaaz-text: #141414;
+  --awaaz-muted: #5C5C58;
+  --awaaz-primary: #E9D8FD;
+  --awaaz-primary-text: #141414;
+  --awaaz-border: #1A1A1A;
+  --awaaz-warning: #9A3412;
+  --awaaz-font-base: 18px;
+}
+
+html[data-font-scale="normal"] {
+  --awaaz-font-base: 16px;
+}
+
+html[data-font-scale="large"] {
+  --awaaz-font-base: 18px;
+}
+
+html[data-font-scale="xlarge"] {
+  --awaaz-font-base: 21px;
+}
+
+html[data-contrast="high"] {
+  --awaaz-forest: #000000;
+  --awaaz-forest-text: #FFFFFF;
+  --awaaz-bg: #000000;
+  --awaaz-surface: #0D0D0D;
+  --awaaz-sand: #1A1A1A;
+  --awaaz-text: #FFFFFF;
+  --awaaz-muted: #FDE047;
+  --awaaz-primary: #FDE047;
+  --awaaz-primary-text: #000000;
+  --awaaz-border: #FFFFFF;
+  --awaaz-warning: #FB923C;
+}
+
+body {
+  background-color: var(--awaaz-bg);
+  color: var(--awaaz-text);
+  font-size: var(--awaaz-font-base);
+  line-height: 1.58;
+}
+
+*:focus-visible {
+  outline: 3px solid var(--awaaz-primary);
+  outline-offset: 2px;
+}
+
+@keyframes awaaz-wave {
+  0%, 100% {
+    transform: scaleY(0.38);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.awaaz-bar {
+  animation: awaaz-wave 1.1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .awaaz-bar {
+    animation: none;
+  }
+}

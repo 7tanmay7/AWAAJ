@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: awaaz-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: awaaz
+      POSTGRES_PASSWORD: awaaz_dev_password
+      POSTGRES_DB: awaaz
+    ports:
+      - "5432:5432"
+    volumes:
+      - awaaz_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U awaaz -d awaaz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: awaaz-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AWAAZ_ENV: development
+      DATABASE_URL: postgresql+psycopg://awaaz:awaaz_dev_password@postgres:5432/awaaz
+      AWAAZ_STORAGE_DIR: /app/data/uploads
+      AWAAZ_CORS_ORIGINS: '["http://localhost:3000","http://127.0.0.1:3000"]'
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-auto}
+      STT_PROVIDER: ${STT_PROVIDER:-auto}
+      TTS_PROVIDER: ${TTS_PROVIDER:-auto}
+    ports:
+      - "8000:8000"
+    volumes:
+      - awaaz_uploads:/app/data/uploads
+    command: >
+      sh -c "alembic upgrade head && python -m scripts.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+    container_name: awaaz-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+
+volumes:
+  awaaz_pgdata:
+  awaaz_uploads:
