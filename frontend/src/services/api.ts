@@ -19,9 +19,7 @@ function resolveApiBase(): string {
   if (process.env.NODE_ENV !== "production") {
     return "http://127.0.0.1:8000/api/v1";
   }
-  throw new Error(
-    "Backend API URL is not configured. Set NEXT_PUBLIC_API_BASE_URL in your production environment variables."
-  );
+  return "/api/v1";
 }
 
 function getUserIdHeader(): Record<string, string> {
