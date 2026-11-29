@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CheckCircle2, Mic, Sparkles, Square } from "lucide-react";
 import { useMicrophone } from "@/hooks/useMicrophone";
+import { UI_COPY } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/types";
 
 interface VoiceInterfaceProps {
@@ -17,6 +18,7 @@ interface VoiceInterfaceProps {
 }
 
 export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInterfaceProps) {
+  const t = UI_COPY[language].understand;
   const {
     status,
     liveTranscript,
@@ -78,14 +80,12 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.1em] opacity-80">
-            Voice-First Speech Studio
+            {t.voiceEyebrow}
           </p>
           <h2 className="mt-0.5 font-serif text-3xl tracking-[-0.02em]">
-            Don&apos;t type, <span className="italic">just speak.</span>
+            {t.voiceHeadingStart} <span className="italic">{t.voiceHeadingItalic}</span>
           </h2>
-          <p className="mt-1 text-sm opacity-90">
-            Speak naturally in English, Hindi, or Hinglish. Filler words are cleaned automatically while keeping numbers exact.
-          </p>
+          <p className="mt-1 text-sm opacity-90">{t.voiceSubtitle}</p>
         </div>
 
         <button
@@ -102,12 +102,12 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
           {status === "listening" ? (
             <>
               <Square className="h-5 w-5" aria-hidden="true" />
-              <span>Stop &amp; Transcribe</span>
+              <span>{t.stopTranscribe}</span>
             </>
           ) : (
             <>
               <Mic className="h-5 w-5" aria-hidden="true" />
-              <span>{status === "processing" ? "Refining Speech..." : "Tap to Speak"}</span>
+              <span>{status === "processing" ? t.refiningSpeech : t.tapToSpeak}</span>
             </>
           )}
         </button>
@@ -126,13 +126,13 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
             <span className="h-4 w-1 rounded-full bg-white awaaz-bar [animation-delay:0.45s]" />
             <span className="h-6 w-1 rounded-full bg-white awaaz-bar [animation-delay:0.2s]" />
             <span className="ml-2 text-xs font-semibold uppercase tracking-[0.1em]">
-              Listening
+              {t.listeningBadge}
             </span>
           </div>
           {liveTranscript ? (
             <p className="text-center text-base text-white/95">&ldquo;{liveTranscript}&rdquo;</p>
           ) : (
-            <p className="text-sm text-white/75">Speak calmly — pauses are welcome.</p>
+            <p className="text-sm text-white/75">{t.speakCalmly}</p>
           )}
         </div>
       )}
@@ -154,8 +154,7 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-bold">
-              {sttResult?.confirmation_reason ||
-                "Please review your cleaned transcript before sending:"}
+              {sttResult?.confirmation_reason || t.confirmPromptFallback}
             </p>
             {sttResult?.provider && (
               <span className="inline-flex items-center gap-1 rounded-full border border-awaaz-border bg-awaaz-sand px-2.5 py-0.5 text-xs font-semibold">
@@ -169,13 +168,13 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
             <div className="grid gap-2 rounded-[10px] border border-awaaz-border bg-awaaz-sand p-3 text-sm md:grid-cols-2">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-awaaz-muted">
-                  Raw Speech
+                  {t.rawSpeech}
                 </p>
                 <p className="mt-0.5">{sttResult.raw_transcript}</p>
               </div>
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-awaaz-muted">
-                  Cleaned Question
+                  {t.cleanedQuestion}
                 </p>
                 <p className="mt-0.5 font-semibold">{sttResult.transcript}</p>
               </div>
@@ -184,13 +183,13 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
 
           {sttResult?.uncertain_spans && sttResult.uncertain_spans.length > 0 && (
             <p className="text-sm font-semibold text-awaaz-warning">
-              Numbers/dates to verify:{" "}
+              {t.verifySpans}{" "}
               {sttResult.uncertain_spans.map((u) => u.text).join(", ")}
             </p>
           )}
 
           <label htmlFor="confirm-transcript-input" className="block text-sm font-bold">
-            Edit or confirm your question:
+            {t.editConfirmLabel}
           </label>
           <input
             id="confirm-transcript-input"
@@ -198,7 +197,7 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
             value={editableTranscript}
             onChange={(e) => setEditableTranscript(e.target.value)}
             className="w-full min-h-[48px] rounded-[10px] border-[1.5px] border-awaaz-border bg-white px-3 py-2 text-[#141414]"
-            placeholder="Type or correct your question here"
+            placeholder={t.editConfirmPlaceholder}
           />
           <div className="flex flex-wrap gap-2">
             <button
@@ -208,7 +207,7 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
               className="flex min-h-[46px] items-center gap-2 rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-primary px-5 py-2 font-bold text-awaaz-primaryText disabled:opacity-50"
             >
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-              <span>Confirm &amp; Ask</span>
+              <span>{t.confirmAskBtn}</span>
             </button>
             <button
               type="button"
@@ -218,7 +217,7 @@ export function VoiceInterface({ language, disabled, onSubmitQuery }: VoiceInter
               }}
               className="min-h-[46px] rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-sand px-4 py-2 font-bold text-awaaz-text"
             >
-              Cancel
+              {t.cancelBtn}
             </button>
           </div>
         </div>

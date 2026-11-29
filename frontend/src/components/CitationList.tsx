@@ -2,9 +2,14 @@
 
 import React, { useState } from "react";
 import { BookOpen, ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
+import { useAccessibility } from "@/hooks/useAccessibility";
+import { UI_COPY } from "@/lib/i18n";
 import type { CitationItem } from "@/types";
 
 export function CitationList({ citations }: { citations: CitationItem[] }) {
+  const { language } = useAccessibility();
+  const t = UI_COPY[language].understand;
+  const docT = UI_COPY[language].documents;
   const [expanded, setExpanded] = useState(false);
 
   if (!citations.length) {
@@ -21,7 +26,9 @@ export function CitationList({ citations }: { citations: CitationItem[] }) {
       >
         <span className="flex items-center gap-2">
           <BookOpen className="h-5 w-5" aria-hidden="true" />
-          <span>Source Citations ({citations.length})</span>
+          <span>
+            {t.citationsTitle} ({citations.length})
+          </span>
         </span>
         {expanded ? (
           <ChevronUp className="h-5 w-5" aria-hidden="true" />
@@ -40,7 +47,7 @@ export function CitationList({ citations }: { citations: CitationItem[] }) {
               <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
                 <span>
                   {cit.document_title}
-                  {cit.page_number ? ` — Page ${cit.page_number}` : ""}
+                  {cit.page_number ? ` — ${docT.pageLabel} ${cit.page_number}` : ""}
                   {cit.section_title ? ` (${cit.section_title})` : ""}
                 </span>
                 <span
@@ -51,7 +58,7 @@ export function CitationList({ citations }: { citations: CitationItem[] }) {
                   }`}
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {cit.source_type === "document" ? "Your Document" : "Verified Reference"}
+                  {cit.source_type === "document" ? t.yourDocumentTag : t.verifiedRefTag}
                 </span>
               </div>
               <p className="mt-1.5 whitespace-pre-line text-awaaz-muted">{cit.excerpt}</p>

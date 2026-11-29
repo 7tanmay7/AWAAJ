@@ -28,6 +28,33 @@ INSUFFICIENT_MESSAGES = {
     "hinglish": "Aapke upload kiye gaye document mein is sawaal ka pakka jawaab nahi mila.",
 }
 
+_FALLBACK_GLOSS_RULES: list[tuple[re.Pattern[str], str, str]] = [
+    (re.compile(r"\btwice daily\b|\bbd\b", re.IGNORECASE), "दिन में दो बार", "din mein do baar"),
+    (re.compile(r"\bonce daily\b|\bod\b", re.IGNORECASE), "दिन में एक बार", "din mein ek baar"),
+    (re.compile(r"\bthrice daily\b|\btds\b", re.IGNORECASE), "दिन में तीन बार", "din mein teen baar"),
+    (re.compile(r"\bafter food\b|\bafter meal\b|\bpc\b", re.IGNORECASE), "खाने के बाद", "khane ke baad"),
+    (re.compile(r"\bbefore breakfast\b|\bbefore food\b|\bac\b", re.IGNORECASE), "खाने से पहले", "khane se pehle"),
+    (re.compile(r"\bmorning and night\b", re.IGNORECASE), "सुबह और रात", "subah aur raat"),
+    (re.compile(r"\bnight\b|\bbedtime\b|\bhs\b", re.IGNORECASE), "रात को सोते समय", "raat ko sote samay"),
+    (re.compile(r"\bbalance due\b|\bamount due\b", re.IGNORECASE), "बकाया राशि", "baaki payment"),
+    (re.compile(r"\bfollow-?up\b", re.IGNORECASE), "अगली डॉक्टर विजिट", "agli doctor visit"),
+]
+
+
+def _localize_fallback_point(line: str, language: str) -> str:
+    if language == "en":
+        return line
+    hints: list[str] = []
+    for pattern, hi_gloss, hinglish_gloss in _FALLBACK_GLOSS_RULES:
+        if pattern.search(line):
+            gloss = hi_gloss if language == "hi" else hinglish_gloss
+            if gloss not in hints:
+                hints.append(gloss)
+    if not hints:
+        return line
+    label = "अर्थ" if language == "hi" else "Matlab"
+    return f"{line} — [{label}: {', '.join(hints)}]"
+
 
 @dataclass
 class LLMGenerationResult:
@@ -454,7 +481,7 @@ class FallbackExtractiveLLMProvider:
             if norm in seen_lines:
                 continue
             seen_lines.add(norm)
-            chosen_points.append(f"{line} (Page {chunk.page_number})")
+            chosen_points.append(f"{_localize_fallback_point(line, language)} (Page {chunk.page_number})")
             if chunk.chunk_id not in cited_ids:
                 cited_ids.append(chunk.chunk_id)
             if len(chosen_points) >= 4:

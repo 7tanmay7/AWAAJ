@@ -22,6 +22,10 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const [fontScale, setFontScaleState] = useState<FontScale>("large");
   const [announcement, setAnnouncement] = useState("");
 
+  React.useEffect(() => {
+    document.documentElement.lang = language === "hi" ? "hi" : "en";
+  }, [language]);
+
   useEffect(() => {
     const savedLang = window.localStorage.getItem("awaaz_lang") as SupportedLanguage | null;
     const savedHc = window.localStorage.getItem("awaaz_hc");

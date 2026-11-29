@@ -6,6 +6,7 @@ import { AudioPlayer } from "@/components/AudioPlayer";
 import { CitationList } from "@/components/CitationList";
 import { VoiceInterface } from "@/components/VoiceInterface";
 import { useAccessibility } from "@/hooks/useAccessibility";
+import { UI_COPY } from "@/lib/i18n";
 import type { AgentTrace, DocumentItem, MessageItem, SupportedLanguage } from "@/types";
 
 interface ChatWorkspaceProps {
@@ -55,6 +56,8 @@ export function ChatWorkspace({
   onSend,
 }: ChatWorkspaceProps) {
   const { language } = useAccessibility();
+  const t = UI_COPY[language].understand;
+  const docT = UI_COPY[language].home;
   const [textInput, setTextInput] = useState("");
 
   const handleTextSubmit = async (e: React.FormEvent) => {
@@ -75,7 +78,7 @@ export function ChatWorkspace({
     <div className="space-y-5">
       <div className="rounded-[18px] border-[1.5px] border-awaaz-border bg-awaaz-sand p-4">
         <label htmlFor="active-doc-select" className="block text-sm font-bold uppercase tracking-[0.08em] text-awaaz-muted mb-1.5">
-          Active Document
+          {t.activeDocLabel}
         </label>
         <select
           id="active-doc-select"
@@ -83,12 +86,13 @@ export function ChatWorkspace({
           onChange={(e) => onSelectDocument(e.target.value)}
           className="w-full min-h-[48px] rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-surface px-3 py-2 font-semibold text-awaaz-text"
         >
-          <option value="">Select a document...</option>
+          <option value="">{t.selectDocPlaceholder}</option>
           {documents
             .filter((d) => d.status === "completed")
             .map((d) => (
               <option key={d.id} value={d.id}>
-                {d.title} ({d.page_count} page{d.page_count === 1 ? "" : "s"})
+                {d.title} ({d.page_count}{" "}
+                {d.page_count === 1 ? docT.pageSingular : docT.pagePlural})
               </option>
             ))}
         </select>
@@ -114,7 +118,7 @@ export function ChatWorkspace({
         className="rounded-[18px] border-[1.5px] border-awaaz-border bg-awaaz-surface p-5 space-y-3"
       >
         <label htmlFor="question-input" className="block text-lg font-bold">
-          Or Type Your Question
+          {t.orTypeLabel}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
@@ -122,7 +126,7 @@ export function ChatWorkspace({
             type="text"
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
-            placeholder="Ask about medicines, dates, bills, or test numbers..."
+            placeholder={t.questionPlaceholder}
             className="flex-1 min-h-[52px] rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-sand px-4 py-2 text-awaaz-text"
           />
           <button
@@ -131,7 +135,7 @@ export function ChatWorkspace({
             className="flex min-h-[52px] items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-primary px-6 py-2 font-bold text-awaaz-primaryText disabled:opacity-50"
           >
             <Send className="h-5 w-5" aria-hidden="true" />
-            <span>{sending ? "Checking..." : "Ask AWAAZ"}</span>
+            <span>{sending ? t.checkingBtn : t.askBtn}</span>
           </button>
         </div>
 
@@ -173,7 +177,7 @@ export function ChatWorkspace({
           aria-live="polite"
           className="rounded-[16px] border-[1.5px] border-awaaz-border bg-awaaz-sand p-4 font-bold"
         >
-          Reading your document and verifying exact page citations...
+          {t.readingStatus}
         </div>
       )}
 
@@ -186,7 +190,7 @@ export function ChatWorkspace({
                 className="ml-auto max-w-3xl rounded-[18px] border-[1.5px] border-awaaz-border bg-awaaz-forest p-4 text-awaaz-forestText"
               >
                 <p className="text-[11px] font-bold uppercase tracking-[0.1em] opacity-85">
-                  You ({msg.input_mode})
+                  {t.youLabel} ({msg.input_mode})
                 </p>
                 <p className="mt-1 text-lg font-semibold">{msg.raw_content}</p>
               </article>
@@ -215,8 +219,8 @@ export function ChatWorkspace({
                   {s.response_type.replace("_", " ")} • {s.language}
                 </span>
                 <span className="text-xs font-bold text-awaaz-muted">
-                  {s.provider_mode === "live" ? "Live Gemini AI" : "Grounded Extractive Fallback"}
-                  {s.grounding_verified ? " • Verified Citations" : ""}
+                  {s.provider_mode === "live" ? t.liveAiBadge : t.fallbackBadge}
+                  {s.grounding_verified ? ` • ${t.verifiedBadge}` : ""}
                 </span>
               </div>
 
@@ -235,17 +239,16 @@ export function ChatWorkspace({
               {s.action_steps.length > 0 && (
                 <div className="rounded-[14px] border-[1.5px] border-awaaz-border bg-awaaz-sand p-4 space-y-2">
                   <h4 className="text-xs font-bold uppercase tracking-[0.1em] text-awaaz-muted">
-                    What To Do Next
+                    {t.whatToDoNext}
                   </h4>
                   <ol className="space-y-2">
                     {s.action_steps.map((step) => (
                       <li
                         key={step.step_number}
-                        className={`rounded-[10px] p-2.5 font-semibold ${
-                          step.emphasis === "warning"
-                            ? "border-[1.5px] border-amber-700 bg-amber-50 text-amber-950"
-                            : "bg-awaaz-surface border border-awaaz-border"
-                        }`}
+                        className={`rounded-[10px] p-2.5 font-semibold ${step.emphasis === "warning"
+                          ? "border-[1.5px] border-amber-700 bg-amber-50 text-amber-950"
+                          : "bg-awaaz-surface border border-awaaz-border"
+                          }`}
                       >
                         <span className="font-bold">{step.step_number}. </span>
                         {step.instruction}
@@ -281,7 +284,7 @@ export function ChatWorkspace({
       {latestTrace && (
         <details className="rounded-[16px] border-[1.5px] border-awaaz-border bg-awaaz-sand p-4">
           <summary className="cursor-pointer font-bold">
-            Agent Execution Trace ({latestTrace.trace_id}) — {latestTrace.latency_ms} ms
+            {t.agentTraceLabel} ({latestTrace.trace_id}) — {latestTrace.latency_ms} ms
           </summary>
           <div className="mt-3 space-y-2 text-sm">
             <p className="font-semibold">

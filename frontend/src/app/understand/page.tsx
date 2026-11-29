@@ -4,10 +4,12 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { awaazApi } from "@/services/api";
 import { useAccessibility } from "@/hooks/useAccessibility";
+import { UI_COPY } from "@/lib/i18n";
 
 export default function UnderstandRedirectPage() {
   const router = useRouter();
   const { language } = useAccessibility();
+  const t = UI_COPY[language].documents;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export default function UnderstandRedirectPage() {
 
   return (
     <div role="status" className="rounded-2xl border-2 border-awaaz-border bg-awaaz-surface p-6 font-bold">
-      Opening your Understand workspace...
+      {t.openingWorkspace}
     </div>
   );
 }

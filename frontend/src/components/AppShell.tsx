@@ -4,9 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccessibilityBar } from "@/components/AccessibilityBar";
+import { useAccessibility } from "@/hooks/useAccessibility";
+import { UI_COPY } from "@/lib/i18n";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { language } = useAccessibility();
+  const t = UI_COPY[language].nav;
   const isHome = pathname === "/";
   const isDocs = pathname.startsWith("/documents");
   const isUnderstand = pathname.startsWith("/understand");
@@ -33,7 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     AWAAZ
                   </span>
                   <span className="ml-2 hidden text-[11px] font-semibold uppercase tracking-[0.1em] text-awaaz-muted sm:inline">
-                    Understand
+                    {t.brandSubtitle}
                   </span>
                 </div>
               </Link>
@@ -45,35 +49,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/"
                   aria-current={isHome ? "page" : undefined}
-                  className={`min-h-[40px] flex items-center rounded-[8px] px-3.5 text-sm font-semibold transition ${
-                    isHome
-                      ? "bg-white text-[#141414] shadow-sm"
-                      : "text-awaaz-text hover:bg-white/60"
-                  }`}
+                  className={`min-h-[40px] flex items-center rounded-[8px] px-3.5 text-sm font-semibold transition ${isHome
+                    ? "bg-white text-[#141414] shadow-sm"
+                    : "text-awaaz-text hover:bg-white/60"
+                    }`}
                 >
-                  Home
+                  {t.home}
                 </Link>
                 <Link
                   href="/documents"
                   aria-current={isDocs ? "page" : undefined}
-                  className={`min-h-[40px] flex items-center rounded-[8px] px-3.5 text-sm font-semibold transition ${
-                    isDocs
-                      ? "bg-white text-[#141414] shadow-sm"
-                      : "text-awaaz-text hover:bg-white/60"
-                  }`}
+                  className={`min-h-[40px] flex items-center rounded-[8px] px-3.5 text-sm font-semibold transition ${isDocs
+                    ? "bg-white text-[#141414] shadow-sm"
+                    : "text-awaaz-text hover:bg-white/60"
+                    }`}
                 >
-                  My Documents
+                  {t.documents}
                 </Link>
                 <Link
                   href="/understand"
                   aria-current={isUnderstand ? "page" : undefined}
-                  className={`min-h-[40px] flex items-center rounded-[8px] px-3.5 text-sm font-semibold transition ${
-                    isUnderstand
-                      ? "bg-white text-[#141414] shadow-sm"
-                      : "text-awaaz-text hover:bg-white/60"
-                  }`}
+                  className={`min-h-[40px] flex items-center rounded-[8px] px-3.5 text-sm font-semibold transition ${isUnderstand
+                    ? "bg-white text-[#141414] shadow-sm"
+                    : "text-awaaz-text hover:bg-white/60"
+                    }`}
                 >
-                  Understand
+                  {t.understand}
                 </Link>
               </nav>
             </div>
@@ -84,7 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href="/understand"
                 className="flex min-h-[42px] items-center justify-center rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-primary px-4 py-1.5 text-sm font-bold text-awaaz-primaryText transition hover:opacity-90"
               >
-                Start Speaking
+                {t.startSpeaking}
               </Link>
             </div>
           </div>

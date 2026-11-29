@@ -6,11 +6,13 @@ import { DocumentList } from "@/components/DocumentList";
 import { DocumentUpload } from "@/components/DocumentUpload";
 import { awaazApi } from "@/services/api";
 import { useAccessibility } from "@/hooks/useAccessibility";
+import { UI_COPY } from "@/lib/i18n";
 import type { DocumentItem } from "@/types";
 
 export default function DocumentsPage() {
   const router = useRouter();
   const { language } = useAccessibility();
+  const t = UI_COPY[language].documents;
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
@@ -42,13 +44,10 @@ export default function DocumentsPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.1em] text-awaaz-muted">
-          Private Document Vault
+          {t.vaultEyebrow}
         </p>
-        <h1 className="font-serif text-4xl tracking-[-0.02em]">My Documents</h1>
-        <p className="mt-1 text-awaaz-muted">
-          Upload PDFs, scanned bills, photos, or paste text. AWAAZ reads each page and saves
-          citations privately for your account.
-        </p>
+        <h1 className="font-serif text-4xl tracking-[-0.02em]">{t.heading}</h1>
+        <p className="mt-1 text-awaaz-muted">{t.subtitle}</p>
       </div>
 
       {notice && (
@@ -68,7 +67,7 @@ export default function DocumentsPage() {
       />
 
       {loading ? (
-        <p className="font-semibold text-awaaz-muted">Loading documents...</p>
+        <p className="font-semibold text-awaaz-muted">{t.loadingDocs}</p>
       ) : (
         <DocumentList
           documents={documents}

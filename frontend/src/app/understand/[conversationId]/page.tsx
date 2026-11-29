@@ -4,13 +4,17 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChatWorkspace } from "@/components/ChatWorkspace";
+import { useAccessibility } from "@/hooks/useAccessibility";
 import { useConversation } from "@/hooks/useConversation";
+import { UI_COPY } from "@/lib/i18n";
 import { awaazApi } from "@/services/api";
 import type { DocumentItem } from "@/types";
 
 export default function UnderstandConversationPage() {
   const params = useParams<{ conversationId: string }>();
   const conversationId = params.conversationId;
+  const { language } = useAccessibility();
+  const t = UI_COPY[language].understand;
   const { conversation, messages, latestTrace, loading, sending, error, sendMessage } =
     useConversation(conversationId);
 
@@ -39,7 +43,7 @@ export default function UnderstandConversationPage() {
           role="status"
           className="rounded-[18px] border-[1.5px] border-awaaz-border bg-awaaz-surface p-6 font-bold"
         >
-          Loading your conversation...
+          {t.loadingConv}
         </div>
       </div>
     );
@@ -50,20 +54,18 @@ export default function UnderstandConversationPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.1em] text-awaaz-muted">
-            Understand Workspace
+            {t.eyebrow}
           </p>
           <h1 className="font-serif text-4xl tracking-[-0.02em]">
-            {conversation?.title || "Understand Session"}
+            {conversation?.title || t.defaultTitle}
           </h1>
-          <p className="text-sm text-awaaz-muted">
-            Ask any question by voice or text. Every factual answer links back to exact document pages.
-          </p>
+          <p className="text-sm text-awaaz-muted">{t.subtitle}</p>
         </div>
         <Link
           href="/documents"
           className="flex min-h-[46px] items-center rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-sand px-4 font-bold hover:bg-white"
         >
-          Manage Documents
+          {t.manageDocs}
         </Link>
       </div>
 

@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
+import { localizeFallbackPoint } from "@/lib/i18n";
 import type {
   AgentTrace,
   CitationItem,
@@ -442,22 +443,109 @@ export function getConversationDetailForUser(userId: string, convId: string) {
   return { conversation: rest, messages, latest_trace };
 }
 
-const CONCEPT_SYNONYMS: Record<string, string[]> = {
-  dawai: ["medicine", "medications", "tab", "cap", "metformin", "amlodipine", "pantoprazole", "दवा", "दवाइयाँ"],
-  medicine: ["medications", "tab", "cap", "metformin", "amlodipine", "pantoprazole"],
-  medicines: ["medications", "tab", "cap", "metformin", "amlodipine", "pantoprazole"],
-  bill: ["amount", "rs", "balance", "due", "total", "charges", "payment", "बिल", "राशि"],
-  paisa: ["bill", "amount", "rs", "balance", "due", "total"],
-  kab: ["date", "morning", "night", "daily", "follow", "followup", "10:30", "05/12/2026", "तारीख", "समय"],
-  follow: ["follow-up", "visit", "doctor", "kulkarni", "05/12/2026"],
-  sugar: ["diabetes", "hba1c", "glucose", "fasting", "शुगर"],
+const CONCEPT_ANCHORS: Record<string, string> = {
+  dawai: "concept_medicine",
+  dava: "concept_medicine",
+  dawaiya: "concept_medicine",
+  dawaiyan: "concept_medicine",
+  goli: "concept_medicine",
+  medicine: "concept_medicine",
+  medicines: "concept_medicine",
+  medication: "concept_medicine",
+  medications: "concept_medicine",
+  meds: "concept_medicine",
+  tab: "concept_medicine",
+  tablet: "concept_medicine",
+  tablets: "concept_medicine",
+  cap: "concept_medicine",
+  capsule: "concept_medicine",
+  metformin: "concept_medicine",
+  amlodipine: "concept_medicine",
+  pantoprazole: "concept_medicine",
+  "दवा": "concept_medicine",
+  "दवाई": "concept_medicine",
+  "दवाइयाँ": "concept_medicine",
+  "दवाइयां": "concept_medicine",
+  "दवाएं": "concept_medicine",
+  "गोली": "concept_medicine",
+  bill: "concept_billing",
+  kharcha: "concept_billing",
+  paisa: "concept_billing",
+  paise: "concept_billing",
+  rupaye: "concept_billing",
+  amount: "concept_billing",
+  rs: "concept_billing",
+  balance: "concept_billing",
+  due: "concept_billing",
+  total: "concept_billing",
+  charges: "concept_billing",
+  payment: "concept_billing",
+  baki: "concept_billing",
+  baaki: "concept_billing",
+  "बिल": "concept_billing",
+  "शुल्क": "concept_billing",
+  "राशि": "concept_billing",
+  "कुल": "concept_billing",
+  "बकाया": "concept_billing",
+  "पैसे": "concept_billing",
+  "रुपये": "concept_billing",
+  kab: "concept_timing",
+  date: "concept_timing",
+  tarikh: "concept_timing",
+  morning: "concept_morning",
+  subah: "concept_morning",
+  night: "concept_night",
+  raat: "concept_night",
+  daily: "concept_timing",
+  food: "concept_food",
+  khana: "concept_food",
+  khane: "concept_food",
+  follow: "concept_followup",
+  "follow-up": "concept_followup",
+  followup: "concept_followup",
+  visit: "concept_followup",
+  dubara: "concept_followup",
+  agli: "concept_followup",
+  jaana: "concept_followup",
+  doctor: "concept_doctor",
+  daktar: "concept_doctor",
+  hospital: "concept_hospital",
+  aspatal: "concept_hospital",
+  "तारीख": "concept_timing",
+  "समय": "concept_timing",
+  "सुबह": "concept_morning",
+  "रात": "concept_night",
+  "खाना": "concept_food",
+  "खाने": "concept_food",
+  "डॉक्टर": "concept_doctor",
+  "विजिट": "concept_followup",
+  "अगली": "concept_followup",
+  "दोबारा": "concept_followup",
+  "अस्पताल": "concept_hospital",
+  sugar: "concept_glucose",
+  diabetes: "concept_glucose",
+  hba1c: "concept_glucose",
+  glucose: "concept_glucose",
+  fasting: "concept_glucose",
+  "शुगर": "concept_glucose",
+  test: "concept_test",
+  tests: "concept_test",
+  cbc: "concept_test",
+  blood: "concept_test",
+  khoon: "concept_test",
+  report: "concept_test",
+  "जांच": "concept_test",
+  "खून": "concept_test",
+  "रिपोर्ट": "concept_test",
 };
 
 const STOPWORDS = new Set([
   "what", "when", "where", "who", "which", "how", "is", "are", "was", "my", "the", "a", "an",
   "and", "or", "in", "on", "to", "for", "of", "from", "with", "i", "me", "please", "explain",
   "tell", "should", "take", "kya", "hai", "hain", "ko", "ki", "ka", "ke", "mein", "me", "se",
-  "mujhe", "mera", "meri", "kitna", "kitni", "batao", "samjhao", "aur", "abhi", "baki", "baaki", "leni",
+  "mujhe", "mera", "meri", "kitna", "kitni", "batao", "samjhao", "aur", "abhi", "leni", "kaunsi",
+  "dena", "paas", "simple", "मेरी", "मेरा", "किस", "कितनी", "कितना", "है", "हैं", "को", "की", "का",
+  "के", "में", "से", "और", "या", "कैसे", "सरल", "भाषा", "समझाएं", "लेनी",
 ]);
 
 function tokenize(text: string): string[] {
@@ -465,8 +553,9 @@ function tokenize(text: string): string[] {
   const out: string[] = [];
   for (const tok of raw) {
     if (!STOPWORDS.has(tok)) out.push(tok);
-    if (CONCEPT_SYNONYMS[tok]) {
-      out.push(...CONCEPT_SYNONYMS[tok]);
+    const anchor = CONCEPT_ANCHORS[tok];
+    if (anchor) {
+      out.push(anchor);
     }
   }
   return out;
@@ -557,6 +646,16 @@ export async function processConversationTurn(
       hi: "आपके अपलोड किए गए दस्तावेज़ में इस प्रश्न का उत्तर देने के लिए पर्याप्त जानकारी नहीं मिली।",
       hinglish: "Aapke document mein is sawaal ka pakka jawaab nahi mila.",
     };
+    const noInfoAction: Record<SupportedLanguage, string> = {
+      en: "Check that the right document is selected or ask about medicines, bill, or follow-up dates.",
+      hi: "जांचें कि सही दस्तावेज़ चुना गया है या दवाइयों, बिल या अगली विजिट की तारीख के बारे में पूछें।",
+      hinglish: "Check karein ki sahi document select hai ya dawai, bill aur follow-up date ke baare mein poochein.",
+    };
+    const noInfoNote: Record<SupportedLanguage, string> = {
+      en: "No matching passage found in the active document.",
+      hi: "चुने गए दस्तावेज़ में इससे मेल खाने वाला अंश नहीं मिला।",
+      hinglish: "Active document mein is sawaal se juda passage nahi mila.",
+    };
     structured = {
       response_type: "insufficient_evidence",
       language: targetLang,
@@ -565,12 +664,12 @@ export async function processConversationTurn(
       action_steps: [
         {
           step_number: 1,
-          instruction: "Check that the right document is selected or ask about medicines, bill, or follow-up dates.",
+          instruction: noInfoAction[targetLang],
           emphasis: "important",
         },
       ],
       spoken_text: noInfo[targetLang],
-      uncertainty_note: "No matching passage found in the active document.",
+      uncertainty_note: noInfoNote[targetLang],
       safety_disclaimer: disclaimers[targetLang],
       citations: [],
       grounding_verified: true,
@@ -599,8 +698,13 @@ export async function processConversationTurn(
               `[PAGE=${chunk.page_number} | SECTION=${chunk.section_title}]\n${chunk.content}`
           )
           .join("\n\n");
+        const langGuide: Record<SupportedLanguage, string> = {
+          en: "Simple, calm, plain English",
+          hi: "Simple, respectful Hindi written in Devanagari script",
+          hinglish: "Simple conversational Hinglish (Roman Hindi + everyday English)",
+        };
         const prompt =
-          `You are AWAAZ, an accessibility companion. Answer ONLY from the Evidence below in ${targetLang} (simple, warm, numbered points). ` +
+          `You are AWAAZ, an accessibility companion. Answer ONLY from the Evidence below in ${langGuide[targetLang]} (warm, numbered points). ` +
           `Return STRICT JSON with keys: summary (string), simple_points (string[]), action_steps (array of {step_number, instruction, emphasis}), spoken_text (string).\n\n` +
           `Evidence:\n${evidence}\n\nQuestion: ${payload.message}`;
         const r = await fetch(
@@ -654,20 +758,42 @@ export async function processConversationTurn(
     }
 
     if (!structured) {
-      const lines: string[] = [];
-      for (const { chunk } of topChunks) {
+      const scoredLines: Array<{ score: number; text: string; page: number }> = [];
+      for (const { chunk, hits } of topChunks) {
+        const secTokens = new Set(tokenize(chunk.section_title));
         for (const l of chunk.content.split("\n")) {
           const clean = l.replace(/^[-•*\s]+/, "").trim();
-          if (clean.length > 8 && lines.length < 4) {
-            lines.push(`${clean} (Page ${chunk.page_number})`);
-          }
+          if (clean.length <= 8) continue;
+          const lineTokens = new Set(tokenize(clean));
+          let lineHits = 0;
+          qTokens.forEach((t) => {
+            if (lineTokens.has(t) || secTokens.has(t)) lineHits += 1;
+          });
+          const numBonus = lineHits > 0 && /\d/.test(clean) ? 0.5 : 0;
+          scoredLines.push({ score: lineHits * 2 + numBonus + hits * 0.1, text: clean, page: chunk.page_number });
         }
+      }
+      scoredLines.sort((a, b) => b.score - a.score);
+      const seen = new Set<string>();
+      const lines: string[] = [];
+      const pageWord = targetLang === "hi" ? "पेज" : "Page";
+      for (const item of scoredLines) {
+        const key = item.text.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        lines.push(`${localizeFallbackPoint(item.text, targetLang)} (${pageWord} ${item.page})`);
+        if (lines.length >= 4) break;
       }
       const docTitle = topChunks[0].chunk.docTitle;
       const summaryMap: Record<SupportedLanguage, string> = {
         en: `Based on "${docTitle}", here is what your document states:`,
         hi: `दस्तावेज़ "${docTitle}" के अनुसार मुख्य जानकारी:`,
         hinglish: `Aapke document "${docTitle}" ke hisaab se zaroori baatein:`,
+      };
+      const stepMap: Record<SupportedLanguage, string> = {
+        en: "Review the cited page numbers above and confirm dates or dosages with your doctor.",
+        hi: "ऊपर दिए गए पेज नंबर ध्यान से देखें और तारीख या दवा की खुराक अपने डॉक्टर से कन्फर्म करें।",
+        hinglish: "Upar diye gaye page numbers check karein aur dates ya dawai ki dose apne doctor se confirm karein.",
       };
       structured = {
         response_type: "explanation",
@@ -677,7 +803,7 @@ export async function processConversationTurn(
         action_steps: [
           {
             step_number: 1,
-            instruction: "Review the cited page numbers above and confirm dates or dosages with your doctor.",
+            instruction: stepMap[targetLang],
             emphasis: "important",
           },
         ],

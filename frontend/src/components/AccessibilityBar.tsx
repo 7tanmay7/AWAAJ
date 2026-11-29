@@ -3,6 +3,7 @@
 import React from "react";
 import { Contrast, Globe, Type } from "lucide-react";
 import { useAccessibility } from "@/hooks/useAccessibility";
+import { UI_COPY } from "@/lib/i18n";
 import type { FontScale, SupportedLanguage } from "@/types";
 
 const LANG_OPTIONS: { value: SupportedLanguage; label: string }[] = [
@@ -44,8 +45,9 @@ export function AccessibilityBar() {
           value={language}
           onChange={(e) => {
             const val = e.target.value as SupportedLanguage;
+            const opt = LANG_OPTIONS.find((l) => l.value === val);
             setLanguage(val);
-            announce(`Language changed to ${val}`);
+            announce(UI_COPY[val].a11y.languageChanged(opt?.label || val));
           }}
           className="min-h-[38px] bg-transparent pr-1 text-sm font-semibold text-awaaz-text"
         >

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { FileUp, Type } from "lucide-react";
 import { awaazApi } from "@/services/api";
 import { useAccessibility } from "@/hooks/useAccessibility";
+import { UI_COPY } from "@/lib/i18n";
 import type { DocumentItem } from "@/types";
 
 interface DocumentUploadProps {
@@ -12,6 +13,7 @@ interface DocumentUploadProps {
 
 export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
   const { language, announce } = useAccessibility();
+  const t = UI_COPY[language].documents;
   const [mode, setMode] = useState<"file" | "paste">("file");
   const [title, setTitle] = useState("");
   const [pastedText, setPastedText] = useState("");
@@ -22,7 +24,7 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
   const handleFileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      setError("Please choose a PDF, JPG, PNG, or TXT file first.");
+      setError(t.selectFileErr);
       return;
     }
     setUploading(true);
@@ -46,12 +48,12 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
   const handlePasteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || pastedText.trim().length < 10) {
-      setError("Please enter a short title and at least 10 characters of text.");
+      setError(t.pasteRequiredErr);
       return;
     }
     setUploading(true);
     setError(null);
-    announce("Processing pasted text. Please wait.");
+    announce(t.savingBtn);
     try {
       const res = await awaazApi.pasteDocument(title.trim(), pastedText.trim(), language);
       setTitle("");
@@ -75,14 +77,12 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-awaaz-muted">
-            Document Intake
+            {t.intakeEyebrow}
           </p>
           <h2 className="font-serif text-3xl tracking-[-0.02em]">
-            Add a document <span className="italic">or message</span>
+            {t.intakeHeadingStart} <span className="italic">{t.intakeHeadingItalic}</span>
           </h2>
-          <p className="text-sm text-awaaz-muted">
-            Supports PDF, scanned PDF, JPG/PNG photos, or pasted SMS/letter text.
-          </p>
+          <p className="text-sm text-awaaz-muted">{t.intakeSubtitle}</p>
         </div>
 
         <div
@@ -105,7 +105,7 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
             }`}
           >
             <FileUp className="h-4 w-4" aria-hidden="true" />
-            <span>Upload File</span>
+            <span>{t.tabFile}</span>
           </button>
 
           <button
@@ -123,7 +123,7 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
             }`}
           >
             <Type className="h-4 w-4" aria-hidden="true" />
-            <span>Paste Text</span>
+            <span>{t.tabPaste}</span>
           </button>
         </div>
       </div>
@@ -132,21 +132,21 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
         <form onSubmit={(e) => void handleFileSubmit(e)} className="space-y-4">
           <div>
             <label htmlFor="doc-title-file" className="block font-bold mb-1">
-              Document Name (optional)
+              {t.docNameOptional}
             </label>
             <input
               id="doc-title-file"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., CityCare Discharge Summary"
+              placeholder={t.docNamePlaceholder}
               className="w-full min-h-[48px] rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-surface px-3 py-2 text-awaaz-text"
             />
           </div>
 
           <div>
             <label htmlFor="doc-file-input" className="block font-bold mb-1">
-              Choose PDF, Photo (JPG/PNG), or Text file
+              {t.chooseFile}
             </label>
             <input
               id="doc-file-input"
@@ -162,14 +162,14 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
             disabled={uploading}
             className="min-h-[52px] w-full sm:w-auto rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-primary px-6 py-2.5 text-base font-bold text-awaaz-primaryText disabled:opacity-50"
           >
-            {uploading ? "Reading & Indexing Document..." : "Upload & Understand"}
+            {uploading ? t.uploadingBtn : t.uploadBtn}
           </button>
         </form>
       ) : (
         <form onSubmit={(e) => void handlePasteSubmit(e)} className="space-y-4">
           <div>
             <label htmlFor="doc-title-paste" className="block font-bold mb-1">
-              Title
+              {t.pasteTitleLabel}
             </label>
             <input
               id="doc-title-paste"
@@ -177,14 +177,14 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Bank SMS or Clinic Prescription"
+              placeholder={t.pasteTitlePlaceholder}
               className="w-full min-h-[48px] rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-surface px-3 py-2 text-awaaz-text"
             />
           </div>
 
           <div>
             <label htmlFor="doc-text-paste" className="block font-bold mb-1">
-              Paste the text here
+              {t.pasteTextLabel}
             </label>
             <textarea
               id="doc-text-paste"
@@ -192,7 +192,7 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
               required
               value={pastedText}
               onChange={(e) => setPastedText(e.target.value)}
-              placeholder="Paste hospital instructions, SMS alert, or notice..."
+              placeholder={t.pasteTextPlaceholder}
               className="w-full rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-surface p-3 text-awaaz-text"
             />
           </div>
@@ -202,7 +202,7 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
             disabled={uploading}
             className="min-h-[52px] w-full sm:w-auto rounded-[10px] border-[1.5px] border-awaaz-border bg-awaaz-primary px-6 py-2.5 text-base font-bold text-awaaz-primaryText disabled:opacity-50"
           >
-            {uploading ? "Saving & Indexing..." : "Save & Understand"}
+            {uploading ? t.savingBtn : t.saveBtn}
           </button>
         </form>
       )}
