@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+from logging.config import fileConfig
+from pathlib import Path
+
+from alembic import context
+from sqlalchemy import engine_from_config, pool
+
+import app.models  # noqa: F401
+from app.core.config import get_settings
+from app.db.base import Base
+
+config = context.config
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+target_metadata = Base.metadata
+
+
+def _sync_url(url: str) -> str:
+    if url.startswith("sqlite+aiosqlite:///"):
+        sync_url = url.replace("sqlite+aiosqlite:///", "sqlite:///", 1)
+        path_part = sync_url.split("///", 1)[1]
+        if path_part != ":memory:":
+            Path(path_part).parent.mkdir(parents=True, exist_ok=True)
+        return sync_url
+    return url
+
+
+def run_migrations_offline() -> None:
+    url = _sync_url(get_settings().database_url)
+    context.configure(
+        url=url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+        render_as_batch=url.startswith("sqlite"),
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def run_migrations_online() -> None:
+    section = config.get_section(config.config_ini_section, {})
+    sync_url = _sync_url(get_settings().database_url)
+    section["sqlalchemy.url"] = sync_url
+    connectable = engine_from_config(
+        section,
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
+    with connectable.connect() as connection:
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            render_as_batch=sync_url.startswith("sqlite"),
+        )
+        with context.begin_transaction():
+            context.run_migrations()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()
