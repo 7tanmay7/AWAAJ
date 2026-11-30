@@ -1,74 +1,135 @@
-# AWAAZ
+<div align="center">
+  <h1>AWAAZ</h1>
+  <h3>Understand. Express. Live Independently.</h3>
+  <p><strong>A multilingual, voice-first AI accessibility companion that helps people understand important documents in simple language.</strong></p>
+  <p>Built for the <strong>Scaler Hackathon</strong> · Current submission: <code>UNDERSTAND</code> vertical slice</p>
+  <p>
+    <a href="https://github.com/7tanmay7/AWAAJ">Repository</a> ·
+    <a href="ARCHITECTURE.md">Architecture</a> ·
+    <a href="AGENTS_AND_SKILLS.md">Agents &amp; Tools</a> ·
+    <a href="https://github.com/7tanmay7/AWAAJ/actions">CI workflow</a>
+  </p>
+</div>Product demo
+YouTube: Add the final Public or Unlisted video link here.
+The current hackathon build focuses on UNDERSTAND. EXPRESS and NAVIGATE are future extension areas, not part of the current end-to-end demo.
 
-*Understand. Express. Live Independently — a multilingual, voice-first AI accessibility companion for elderly users and people with speech, hearing, visual, or digital-literacy barriers.*
+The problem AWAAZ addresses
+Important information is often buried in hospital papers, bills, notices, and other documents. Dense wording, language barriers, and small text can make those documents difficult to use independently.
 
-Built for **Hackathon Submission** — Multilingual Voice-First AI Accessibility Platform (`UNDERSTAND` vertical slice).
-
-**🔗 Local / Docker app:** `http://localhost:3000` (starts with `docker compose up --build`, no API keys or `.env` required). Click through **Home Dashboard** → **My Documents** → **Understand Workspace**.
-
----
-
-## For reviewers — start here
-
-*Fastest path, 2 minutes, one command (`docker compose up --build`).* Open `http://localhost:3000` and click through:
-
-1. **Home Dashboard (`http://localhost:3000`)** — Shows the voice-first accessibility studio, a Before/After speech-cleanup preview (raw spoken Hindi/Hinglish → cleaned question → cited page answer), active engine status (live or labelled local fallback when no key is set), and pre-seeded hospital documents.
-2. **My Documents (`http://localhost:3000/documents`)** — Upload PDFs, scanned PDFs, JPG/PNG photos, or pasted text. Deliberately validates magic bytes, enforces per-user isolation, detects SHA-256 duplicates, surfaces OCR confidence warnings, and lets users inspect extracted pages or reprocess.
-3. **Understand Workspace (`http://localhost:3000/understand`)** — Core interactive screen: tap the large microphone button (or type text) in **English**, **हिन्दी**, or **Hinglish**, verify critical numbers/dates before sending, hear explanations aloud with speed/pause/replay controls, and expand verified source citations.
-4. **API & Agent Trace Inspection (`http://localhost:8000/docs` & collapsible trace panel)** — Inspects every LangGraph step, validated tool call (`retrieve_document_context`, `inspect_document_page`, `search_verified_knowledge`, `request_clarification`, `generate_accessible_response`), token usage, and grounding status.
-
-*Try asking a question or uploading a note:* Select **CityCare Hospital Discharge Summary**, click **Explain This Document**, and ask *"Mujhe Metformin dawai kab leni hai aur follow up kab hai?"* (or click a quick prompt). Every turn is persisted in SQLite/PostgreSQL and retrieves fresh document chunks with verified page citations.
-
-*How to tell this isn't a mockup:* Running `docker compose up --build` (or local `alembic upgrade head && python -m scripts.seed`) executes real database migrations, PyMuPDF + RapidOCR extraction, structure-aware chunking, hybrid vector + keyword retrieval, bounded LangGraph orchestration, and deterministic grounding validation—with zero hardcoded answers or fake API keys.
-
-## Key deliverables / Gate items
-
-| # | Item | Where |
-| --- | --- | --- |
-| 1 | Architecture document | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| 2 | Agent rules | [AGENTS.md](AGENTS.md) |
-| 3 | Working code | [docker-compose.yml](docker-compose.yml) or run locally below |
-| 4 | Custom agent + skill | [AGENTS_AND_SKILLS.md](AGENTS_AND_SKILLS.md) |
-| 5 | Green CI/CD pipeline | [Actions tab](../../actions) ([ci.yml](.github/workflows/ci.yml)) |
-
-## Run it yourself (~2 minutes, no API key needed)
-
-### Option A: One-command Docker Compose (PostgreSQL + pgvector + Backend + Frontend)
-
-```bash
+AWAAZ lets a user select a document, ask a question in English, हिन्दी, or Hinglish, and receive a simpler explanation with references to the source pages.
+Product walkthrough
+Understand Workspace
+The workspace brings document selection and voice/text question entry into one place.
+<p align="center">
+  <img src="docs/images/understand-workspace.jpg" alt="AWAAZ Understand Workspace showing an active hospital discharge summary, voice-first input panel, and text question option" width="100%" />
+</p>Simple answers, playback, and citations
+Answers are presented as readable points with next steps, audio playback controls, and expandable source citations. The interface also makes clear when browser voice synthesis is being used as a fallback.
+<p align="center">
+  <img src="docs/images/answer-citations-audio.jpg" alt="AWAAZ answer view showing a document-grounded explanation, next step, listen and replay controls, and source citations" width="100%" />
+</p>What the current build includes
+- Document intake: PDF, scanned PDF, JPG/PNG images, and pasted text.
+- Document extraction: PyMuPDF for digital PDFs, with OCR support through RapidOCR and/or Tesseract when available.
+- Multilingual interaction: English, Hindi (Devanagari), and Romanized Hinglish question paths.
+- Voice and text interface: microphone-based input and text entry, with provider-backed speech adapters and explicitly labelled fallback behaviour.
+- Hybrid retrieval: semantic/vector retrieval combined with keyword ranking and reranking.
+- Grounded explanations: simple summaries, numbered points, practical next steps, and page-level citations.
+- Audio playback: listen, pause, replay, and speed controls in the Understand workspace.
+- Safety-oriented handling: clarification for ambiguous input, checks on critical numeric details, and insufficient-evidence responses instead of unsupported guesses.
+- Traceability: inspect the bounded agent/tool execution trace for a conversation.
+Reviewer quick start
+The fastest way to explore the project is with Docker Compose.
 git clone https://github.com/7tanmay7/AWAAJ.git
 cd AWAAJ
 docker compose up --build
-```
-Open **`http://localhost:3000`** (Frontend) and **`http://localhost:8000/docs`** (Backend API). No `.env` file or paid API keys are required—when no keys are set, AWAAZ automatically runs with `local_multilingual` embeddings, `rapidocr-onnxruntime` OCR, and explicitly labelled offline fallbacks for LLM/STT/TTS.
+Then open:
+Service	URL
+Frontend	http://localhost:3000
+Backend API docs	http://localhost:8000/docs
 
-### Option B: Run Locally Without Docker
 
-```bash
-git clone https://github.com/7tanmay7/AWAAJ.git
-cd AWAAJ
+Follow this path in the app:
+1. Home Dashboard — review the accessibility studio, engine/fallback status, and sample documents.
+2. My Documents — upload a PDF, scan, image, or pasted text; inspect extraction status and pages.
+3. Understand Workspace — select a completed document and ask a question by voice or text in English, Hindi, or Hinglish.
+4. Answer view — review the explanation, next step, audio controls, and source citations.
+5. API and trace inspection — open the FastAPI docs or the workspace trace panel.
+The repository includes synthetic hospital sample documents for repeatable testing. They are demo data, not real patient records or medical advice.
+Example question
+Select CityCare Hospital Discharge Summary, choose Explain This Document, and ask:
+Mujhe Metformin dawai kab leni hai aur follow up kab hai?
 
-# 1. Backend (migrations, seed sample hospital docs, tests, server on :8000)
-cd backend
+Review the returned answer and verify the cited page references in the source document.
+How it works
+<img src="docs/images/awaaz-product-flow.svg" alt="AWAAZ workflow from document intake to a grounded explanation with citations and audio" width="100%" />For deeper implementation details, see [ARCHITECTURE.md](ARCHITECTURE.md) and [AGENTS_AND_SKILLS.md](AGENTS_AND_SKILLS.md).
+Architecture
+<img src="docs/images/awaaz-architecture.svg" alt="AWAAZ architecture showing the Next.js frontend, FastAPI API, LangGraph workflow, document pipeline, retrieval storage, and voice adapters" width="100%" />Technology
+Layer	Technologies
+Frontend	Next.js App Router, React, TypeScript, Tailwind CSS
+Backend	Python, FastAPI, Pydantic
+Agent orchestration	LangGraph, LangChain Core, validated tool registry
+Document processing	PyMuPDF, RapidOCR / Tesseract OCR, text cleaning, page-aware chunking
+Retrieval	Embeddings, keyword search, reranking, reciprocal-rank fusion
+Database	PostgreSQL + pgvector; SQLite fallback for local development and CI
+Persistence	SQLAlchemy async ORM and Alembic migrations
+Voice	Configurable STT/TTS adapters with explicit fallback behaviour
+
+
+Run locally without Docker
+Use two terminals.
+
+Terminal 1 — backend
+cd AWAAJ/backend
 python -m venv .venv
-# Windows: .\.venv\Scripts\Activate.ps1 | Linux/macOS: source .venv/bin/activate
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+# source .venv/bin/activate
+
 pip install -e ".[dev]"
 alembic upgrade head
 python -m scripts.seed
 pytest -v
 uvicorn app.main:app --host 127.0.0.1 --port 8000
+Terminal 2 — frontend
+cd AWAAJ/frontend
+npm install
+npm run build
+npm run start
+Open http://localhost:3000.
+Optional API keys
+The local setup is designed to start without paid API keys. In that configuration, the app uses the local embedding/OCR paths and explicitly labelled fallback providers where configured. To enable supported cloud providers, copy .env.example to .env and add the relevant credentials, for example:
+- GEMINI_API_KEY
+- OPENAI_API_KEY
+- ANTHROPIC_API_KEY
+- DEEPGRAM_API_KEY
+- ELEVENLABS_API_KEY
+Never commit real API keys or secrets.
+Deployment notes
+- Frontend: For Vercel, set the project root directory to frontend and configure NEXT_PUBLIC_API_BASE_URL to the deployed backend's /api/v1 base URL.
+- Backend: For the full OCR dependency set, use backend/Dockerfile on a container host such as Render, Railway, or Cloud Run. A serverless deployment may require a reduced OCR/storage configuration.
+Repository guide
+Path	Purpose
+[ARCHITECTURE.md](ARCHITECTURE.md)	Architecture and engineering decisions
+[AGENTS.md](AGENTS.md)	Repository agent instructions
+[AGENTS_AND_SKILLS.md](AGENTS_AND_SKILLS.md)	Custom agent tools, capabilities, and guardrails
+[docker-compose.yml](docker-compose.yml)	Local multi-service setup
+[](backend/)	FastAPI API, ingestion, retrieval, agents, and voice adapters
+[](frontend/)	Next.js application
+[](docs/synthetic_samples/)	Synthetic reviewer documents
+[](docs/images/)	Product screenshots and project diagrams
+[ci.yml](.github/workflows/ci.yml)	CI workflow definition
 
-# 2. Frontend (in a second terminal, runs on :3000)
-cd frontend
-npm install && npm run build && npm run start   # http://localhost:3000
-```
 
-## Optional API Keys (`.env.example`)
-
-Copy `.env.example` to `.env` only if you want to enable live cloud providers (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY`, `ELEVENLABS_API_KEY`). AWAAZ starts and runs its full workflow without any `.env` file.
-
-## Deploying on Vercel
-
-- **Frontend (Next.js)**: In Vercel Project Settings, set **Root Directory** to `frontend` and set `NEXT_PUBLIC_API_BASE_URL` to your deployed backend URL (e.g., `https://your-backend.vercel.app/api/v1`).
-- **Backend (FastAPI)**: Heavy local OCR binaries (`rapidocr-onnxruntime`, `opencv`, `onnxruntime`, `numpy`) are isolated in the `[ocr]` optional extra so the base `backend/pyproject.toml` stays well under Vercel's 500 MB Lambda limit, while `backend/Dockerfile` installs `.[ocr]` for full local/Docker OCR. Set **Root Directory** to `backend` if deploying the API as its own Vercel Python project (or deploy `backend/Dockerfile` on Render/Railway/Cloud Run).
-
+Hackathon deliverables
+1. [Architecture document](ARCHITECTURE.md)
+2. [Agent rules](AGENTS.md)
+3. [Working code and Docker Compose setup](docker-compose.yml)
+4. [Custom agent and tools documentation](AGENTS_AND_SKILLS.md)
+5. [CI workflow](.github/workflows/ci.yml)
+<div align="center">
+  <strong>AWAAZ — Understand. Express. Live Independently.</strong>
+  <br />
+  <sub>Scaler Hackathon · UNDERSTAND vertical slice</sub>
+</div>
